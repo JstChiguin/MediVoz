@@ -47,7 +47,7 @@ El proyecto nació a partir de una necesidad real observada en el entorno hospit
 * Web Speech API y, opcionalmente, IA local con ONNX Runtime Web 1.22.0 (WebAssembly) y un Web Worker
 * LocalStorage y Web Crypto API (AES-GCM)
 * Docx.js 8.5.0 (incluido en el repositorio, sin CDN)
-* Cloudflare Pages (principal, publicación manual) y GitHub Pages (alternativo)
+* Cloudflare Pages (principal) y GitHub Pages (alternativo)
 
 ## Estructura del proyecto
 
@@ -72,7 +72,7 @@ MediVoz/
 │   ├── vendor/           Dependencias con versión fija (docx y ONNX Runtime Web)
 │   └── script.js         Comportamiento de la aplicación y firma flotante
 ├── modelos/conformer-es/ Modelo de voz local (CC-BY-4.0) en fragmentos de 20 MiB, con manifiesto y huellas SHA-256
-├── herramientas/         Utilidades de mantenimiento (división del modelo en fragmentos)
+├── herramientas/         Utilidades de mantenimiento (división del modelo y construcción de dist/ para Cloudflare Pages)
 ├── _headers              Cabeceras HTTP de seguridad para Cloudflare Pages (GitHub Pages las ignora)
 ├── evaluacion/           Banco de pruebas reproducible de motores y su informe
 ├── tests/                Pruebas automatizadas
@@ -185,17 +185,21 @@ En la auditoría de v2.2.2 se comprobó con peticiones reales que Cloudflare ent
 
 Una calificación alta en un analizador externo de cabeceras (por ejemplo A o 100 %) solo indica que las cabeceras están bien configuradas: **no es una garantía absoluta de seguridad**. No protege frente a un dispositivo comprometido, a una extensión maliciosa del navegador ni a un fallo en el código de la aplicación. Tampoco se ocultó la cabecera `Server: cloudflare`: la documentación de Cloudflare impide modificar su valor y no aclara si puede eliminarse en el plan gratuito, por lo que se mantiene la configuración actual.
 
-### Despliegues manuales en Cloudflare Pages
+### Publicación en Cloudflare Pages desde GitHub
 
-El sitio de Cloudflare **no está conectado al repositorio**: cada versión se sube a mano en el panel de Cloudflare Pages (subida directa de una carpeta). Para preparar el paquete actualizado:
+El script `herramientas/construir-distribucion.js` (sin dependencias) genera la carpeta `dist/` solo con los archivos públicos: `index.html`, `favicon.ico`, `manifest.webmanifest`, `_headers`, `css/`, `js/`, `iconos/` y `modelos/`. Excluye pruebas, evaluaciones, herramientas, `.git`, `.github`, `README.md`, `package.json` y `V1`. Antes de terminar comprueba que ningún archivo supera 25 MiB, que no hay más de 20.000 archivos, que todos los fragmentos del modelo y los archivos reconstruidos coinciden con las huellas SHA-256 de `manifiesto.json` y que `_headers` está en `dist/` idéntico al original. Si algo falla, termina con error y Cloudflare no publica.
 
-1. Verificar que `main` contiene la versión que se quiere publicar y que las pruebas pasan.
-2. Exportar solo los archivos versionados de `main` a una carpeta nueva y vacía, por ejemplo con `git -c core.autocrlf=false -c core.eol=lf archive main --format=tar` extraído en esa carpeta. Así no se incluyen `.git`, `node_modules`, archivos locales ni credenciales, y los textos conservan saltos de línea LF (con CRLF cambiarían las huellas de los archivos).
-3. Quitar de esa carpeta lo que no deba publicarse (`tests/`, `evaluacion/`, `herramientas/`, `.github/`, `.gitattributes`, `package.json`, `README.md`, `V1`), conservando `index.html`, `_headers`, `favicon.ico`, `manifest.webmanifest`, `iconos/`, `css/`, `js/` y `modelos/`.
-4. Comprobar que ningún archivo supera 25 MiB y que el modelo coincide con las huellas de `modelos/conformer-es/manifiesto.json`.
-5. Subir la carpeta con la opción de subida directa de Cloudflare Pages y revisar después, en el sitio publicado, la versión `2.2.2`, la firma y las cabeceras.
+Configuración del proyecto de Cloudflare Pages conectado a Git:
 
-La última carpeta publicada tenía 47 archivos y 143 MB, con el archivo más grande de 20 MiB. Al ser un origen distinto de GitHub Pages, sus datos locales no se trasladan solos.
+| Campo | Valor |
+|---|---|
+| Production branch | `main` |
+| Build command | `node herramientas/construir-distribucion.js` |
+| Build output directory | `dist` |
+| Root directory | vacío |
+| Variables de entorno | ninguna |
+
+Localmente: `npm run construir`. GitHub Pages sigue sirviendo la raíz del repositorio y no cambia. Cada origen (`pages.dev`, `medivoz.chiguin.com` y GitHub Pages) guarda sus propios datos locales y no se trasladan solos.
 
 ### Fragmentos del modelo y cómo regenerarlos
 
