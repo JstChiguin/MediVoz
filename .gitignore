@@ -10,3 +10,4 @@ test-results/
 MediVoz_historial*.json
 evaluacion/audios/
 evaluacion/modelos/
+dist/
