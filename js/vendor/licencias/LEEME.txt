@@ -1,4 +1,4 @@
-Licencias de las bibliotecas de terceros incorporadas en MediVoz
+Licencias de las bibliotecas y fuentes de terceros incorporadas en MediVoz
 
 Estas licencias cubren solo componentes de terceros; no conceden una licencia
 sobre el codigo propio de MediVoz.
@@ -13,5 +13,23 @@ ONNX Runtime Web 1.22.0 (MIT, Microsoft Corporation)
   Origen: https://www.npmjs.com/package/onnxruntime-web/v/1.22.0
   Textos: onnxruntime-LICENSE.txt y onnxruntime-ThirdPartyNotices.txt,
   de la etiqueta v1.22.0 de https://github.com/microsoft/onnxruntime
+
+Inter 4.001 (SIL Open Font License 1.1)
+  Archivo: css/fuentes/Inter-variable.woff2
+  Aviso del archivo: Copyright 2016 The Inter Project Authors
+  (https://github.com/rsms/inter)
+  Origen: subconjunto distribuido por Google Fonts; equivale en version,
+  glifos, caracteres y anchos, sin ser identico byte a byte
+  Texto: inter-OFL.txt, de https://github.com/google/fonts/tree/main/ofl/inter
+
+DM Serif Display 5.200 (SIL Open Font License 1.1)
+  Archivos: css/fuentes/DMSerifDisplay-normal-400.woff2
+  y DMSerifDisplay-italic-400.woff2
+  Aviso de los archivos: Copyright 2014 - 2017 Adobe Systems Incorporated
+  (http://www.adobe.com/), with Reserved Font Name 'Source'.
+  Copyright 2019 Google LLC.
+  Origen: identicos byte a byte a los distribuidos por Google Fonts (v17)
+  Texto: dmserifdisplay-OFL.txt, de
+  https://github.com/google/fonts/tree/main/ofl/dmserifdisplay
 
 El modelo de voz se documenta en modelos/conformer-es/ATRIBUCION.md (CC-BY-4.0).

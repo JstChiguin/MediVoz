@@ -261,6 +261,8 @@ La auditoría de seguridad, privacidad, IA y rendimiento se hizo sin modificar c
 |---|---|---|
 | docx 8.5.0 y las bibliotecas que empaqueta | MIT, ISC y BSD, según cada componente | `js/vendor/licencias/docx-LICENSE.txt` y `docx-terceros.txt` |
 | ONNX Runtime Web 1.22.0 | MIT, con avisos de terceros | `js/vendor/licencias/onnxruntime-LICENSE.txt` y `onnxruntime-ThirdPartyNotices.txt` |
+| Fuente Inter 4.001 | SIL Open Font License 1.1 | `js/vendor/licencias/inter-OFL.txt` |
+| Fuente DM Serif Display 5.200 | SIL Open Font License 1.1 | `js/vendor/licencias/dmserifdisplay-OFL.txt` |
 | Modelo de voz FastConformer en español (NVIDIA) | CC-BY-4.0 | `modelos/conformer-es/ATRIBUCION.md` |
 
 Estas licencias se aplican únicamente a esos componentes. El código propio de MediVoz no tiene, por ahora, una licencia de reutilización.
