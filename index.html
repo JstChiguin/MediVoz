@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediVoz — Transcriptor Médico</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"/>
+  <meta name="referrer" content="no-referrer"/>
+  <link rel="icon" href="favicon.ico?h=5f5ff11e" sizes="any"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="iconos/icono-32.png?h=7ae54098"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png?h=0f611a8e"/>
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?h=02f824b7"/>
+  <link rel="manifest" href="manifest.webmanifest?h=f23c2512"/>
+  <meta name="theme-color" content="#2a9d8f"/>
+  <link rel="stylesheet" href="css/fuentes.css"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="js/vendor/docx-8.5.0.umd.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-icon">🩺</div>
+    <div class="brand-text">
+      <h1>MediVoz</h1>
+      <p>Transcriptor Médico</p>
+    </div>
+  </div>
+</header>
+
+<div class="card">
+  <div class="doctor-bar">
+    <label>Doctor</label>
+    <select id="doctorSelect">
+      <option value="">— Sin médicos registrados —</option>
+    </select>
+    <button type="button" class="btn-medicos" id="manageDoctorsBtn" title="Administrar médicos" aria-label="Administrar médicos">⚙️</button>
+    <p class="aviso-medicos" id="avisoMedicos">Aún no hay médicos registrados. Agrega el primero con el botón ⚙️.</p>
+    <label>Paciente</label>
+    <input type="text" id="patientInput" placeholder="Nombre del paciente…"/>
+  </div>
+
+  <div class="mic-section" id="micSection">
+    <div class="mic-ring" id="micRing">
+      <svg class="ring" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="45" stroke="#e0eef0" stroke-width="3" fill="none"/>
+        <circle class="ring-path" id="ringPath" cx="55" cy="55" r="45"/>
+      </svg>
+      <button class="mic-btn" id="micBtn" title="Iniciar grabación">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V20H9v2h6v-2h-2v-2.07A7 7 0 0 0 19 11h-2z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="wave" id="wave">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+    <p class="mic-status" id="micStatus">Presiona el micrófono para dictar</p>
+    <div class="selector-motor">
+      <label for="motorVoz">Motor de voz</label>
+      <select id="motorVoz">
+        <option value="local">IA local — Privada</option>
+        <option value="navegador">Chrome — Rápido</option>
+      </select>
+    </div>
+    <div class="aviso-privacidad" id="avisoMotor" aria-live="polite">
+      <strong id="tituloAvisoMotor"></strong>
+      <span id="textoAvisoMotor"></span>
+    </div>
+    <div class="consentimiento-motor" id="consentimientoNavegador" role="group" aria-labelledby="tituloConsentimiento" hidden>
+      <strong id="tituloConsentimiento">Antes de usar el motor del navegador</strong>
+      <p>Este motor (Web Speech API) puede enviar tu voz a servicios externos, como los de Google en Chrome. MediVoz no controla ese envío ni puede borrarlo. No lo uses con datos reales de pacientes salvo que tu institución lo permita. Esta aceptación vale solo para esta sesión del navegador.</p>
+      <div class="consentimiento-botones">
+        <button type="button" class="btn-sm primary" id="volverIaLocal">Usar la IA local</button>
+        <button type="button" class="btn-sm" id="aceptarMotorNavegador">Entiendo y acepto</button>
+      </div>
+    </div>
+    <p class="mic-status" id="recordTimer">⏱ 00:00</p>
+  </div>
+
+  <div class="error-banner" id="errorBanner"></div>
+
+  <div class="transcript-section">
+    <div class="transcript-header">
+      <span>Transcripción</span>
+      <div class="transcript-actions">
+        <button class="btn-sm" id="revisarBtn" title="Buscar posibles errores en términos médicos">🔎 Revisar</button>
+        <button class="btn-sm" id="abrirDiccionarioBtn" title="Diccionario médico propio">📖 Diccionario</button>
+        <button class="btn-sm" id="copyBtn">📋 Copiar</button>
+        <button class="btn-sm primary" id="saveBtn">💾 Guardar</button>
+        <button class="btn-sm danger" id="clearBtn">🗑 Borrar</button>
+      </div>
+    </div>
+    <div id="transcriptBox" contenteditable="true" spellcheck="true">
+      <span class="marcador-vacio">El texto dictado aparecerá aquí…</span>
+    </div>
+    <div class="sugerencias" id="sugerencias" hidden></div>
+  </div>
+
+  <div class="history-section">
+    <div class="history-header">
+      <span>Transcripciones guardadas</span>
+      <div class="acciones-historial">
+        <button class="btn-sm" id="printHistoryBtn">🖨️ Imprimir Todo</button>
+        <button class="btn-sm" id="abrirSeguridadBtn">🔒 Seguridad</button>
+        <button class="btn-sm danger" id="clearHistoryBtn">🗑 Borrar historial</button>
+      </div>
+    </div>
+    <div class="aviso-cifrado" id="avisoCifrado" role="note">
+      <strong id="tituloAvisoCifrado">Protege tu historial</strong>
+      <span id="textoAvisoCifrado">Para cifrar las transcripciones guardadas, presiona el botón 🔒 Seguridad y activa el cifrado con una contraseña. Si no lo activas, el historial se guardará sin cifrar en este navegador.</span>
+      <em id="precaucionAvisoCifrado">Guarda tu contraseña en un lugar seguro. Si la pierdes, no podrás recuperar las transcripciones cifradas.</em>
+    </div>
+    <div class="history-list" id="historyList">
+      <p class="no-history">Aún no hay transcripciones guardadas.</p>
+    </div>
+  </div>
+</div>
+
+<p class="aviso-uso">MediVoz · Para uso interno hospitalario</p>
+<pie-profesional></pie-profesional>
+<div class="toast" id="toast"></div>
+
+<div class="medicos-fondo" id="panelMedicos" hidden>
+  <div class="medicos-panel" role="dialog" aria-modal="true" aria-labelledby="tituloMedicos">
+    <div class="medicos-cabecera">
+      <h2 id="tituloMedicos">Administrar médicos</h2>
+      <button type="button" class="hi-copy" id="cerrarMedicosBtn" aria-label="Cerrar" title="Cerrar">✕</button>
+    </div>
+    <form class="medicos-formulario" id="formularioMedico">
+      <input type="text" id="nombreMedicoInput" placeholder="Nombre del médico…" maxlength="120" autocomplete="off"/>
+      <button type="submit" class="btn-sm primary">➕ Agregar</button>
+    </form>
+    <p class="medicos-error" id="errorMedicos" role="alert"></p>
+    <ul class="medicos-lista" id="listaMedicos"></ul>
+  </div>
+</div>
+
+<div class="medicos-fondo" id="panelSeguridad" hidden>
+  <div class="medicos-panel" role="dialog" aria-modal="true" aria-labelledby="tituloSeguridad">
+    <div class="medicos-cabecera">
+      <h2 id="tituloSeguridad">Seguridad y privacidad</h2>
+      <button type="button" class="hi-copy" id="cerrarSeguridadBtn" aria-label="Cerrar" title="Cerrar">✕</button>
+    </div>
+    <div class="seguridad-cuerpo">
+      <p class="seguridad-estado" id="estadoSeguridad"></p>
+      <p class="medicos-error" id="mensajeSeguridad" role="alert"></p>
+
+      <form class="seguridad-formulario" id="formularioCifrado">
+        <p class="seguridad-texto">Cifra el historial con AES-GCM. La contraseña no se guarda en ninguna parte: si se pierde, el historial no se puede recuperar.</p>
+        <input type="password" id="contrasenaNueva" placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password" maxlength="200"/>
+        <input type="password" id="contrasenaRepetida" placeholder="Repite la contraseña" autocomplete="new-password" maxlength="200"/>
+        <button type="submit" class="btn-sm primary" id="activarCifradoBtn">🔐 Activar cifrado</button>
+      </form>
+
+      <form class="seguridad-formulario" id="formularioDesbloqueo" hidden>
+        <input type="password" id="contrasenaDesbloqueo" placeholder="Contraseña del historial" autocomplete="current-password" maxlength="200"/>
+        <button type="submit" class="btn-sm primary" id="desbloquearBtn">🔓 Desbloquear</button>
+      </form>
+
+      <div class="seguridad-formulario" id="seccionDesbloqueado" hidden>
+        <button type="button" class="btn-sm primary" id="bloquearBtn">🔒 Bloquear ahora</button>
+        <form class="seguridad-subformulario" id="formularioDesactivar">
+          <input type="password" id="contrasenaDesactivar" placeholder="Contraseña para quitar el cifrado" autocomplete="current-password" maxlength="200"/>
+          <button type="submit" class="btn-sm danger" id="desactivarCifradoBtn">Quitar cifrado</button>
+        </form>
+      </div>
+
+      <label class="seguridad-opcion">
+        <input type="checkbox" id="guardarEnDispositivo"/>
+        <span>Guardar el historial en este dispositivo</span>
+      </label>
+      <button type="button" class="btn-sm" id="exportarHistorialBtn">⬇️ Exportar copia (JSON)</button>
+      <p class="seguridad-texto">Todo se guarda solo en este navegador. MediVoz no envía transcripciones a ningún servidor propio ni de terceros.</p>
+    </div>
+  </div>
+</div>
+
+<div class="medicos-fondo" id="panelDiccionario" hidden>
+  <div class="medicos-panel" role="dialog" aria-modal="true" aria-labelledby="tituloDiccionario">
+    <div class="medicos-cabecera">
+      <h2 id="tituloDiccionario">Diccionario médico</h2>
+      <button type="button" class="hi-copy" id="cerrarDiccionarioBtn" aria-label="Cerrar" title="Cerrar">✕</button>
+    </div>
+    <p class="seguridad-texto diccionario-ayuda">MediVoz ya incluye un vocabulario clínico base. Agrega nombres de fármacos o términos de tu especialidad para detectar errores de transcripción. Solo se sugiere, nunca se cambia solo.</p>
+    <form class="medicos-formulario" id="formularioDiccionario">
+      <input type="text" id="terminoDiccionarioInput" placeholder="Término o medicamento…" maxlength="60" autocomplete="off"/>
+      <button type="submit" class="btn-sm primary">➕ Agregar</button>
+    </form>
+    <p class="medicos-error" id="errorDiccionario" role="alert"></p>
+    <p class="seguridad-texto cuenta-diccionario" id="cuentaDiccionario"></p>
+    <ul class="medicos-lista" id="listaDiccionario"></ul>
+  </div>
+</div>
+
+<firma-medivoz></firma-medivoz>
+
+<script src="js/config.js"></script>
+<script src="js/medicos.js"></script>
+<script src="js/almacen-seguro.js"></script>
+<script src="js/panel-seguridad.js"></script>
+<script src="js/panel-diccionario.js"></script>
+<script src="js/script.js"></script>
+<script src="js/pie.js"></script>
+</body>
+</html>
