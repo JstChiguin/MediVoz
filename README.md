@@ -83,7 +83,7 @@ MediVoz/
 │   ├── panel-seguridad.js Panel de seguridad y privacidad
 │   ├── panel-diccionario.js Diccionario médico y sugerencias
 │   ├── ia/               IA local: motor, segmentador de voz, captura, diccionario
-│   ├── vendor/           Dependencias con versión fija (docx y ONNX Runtime Web)
+│   ├── vendor/           Dependencias con versión fija (docx y ONNX Runtime Web) y sus licencias
 │   └── script.js         Comportamiento de la aplicación y firma flotante
 ├── modelos/conformer-es/ Modelo de voz local (CC-BY-4.0) en fragmentos de 20 MiB, con manifiesto y huellas SHA-256
 ├── herramientas/         Utilidades de mantenimiento (división del modelo y construcción de dist/ para Cloudflare Pages)
@@ -136,7 +136,13 @@ Las pruebas usan exclusivamente datos ficticios. El reconocimiento de voz se sim
 
 ### Estado de desarrollo
 
-Proyecto en desarrollo activo. Verificación local de la versión 2.3.0 (Windows con Chrome, diciembre de 2026): 392 de 392 pruebas aprobadas. Algunas pruebas de tiempos y de navegador han fallado de forma intermitente en otras ejecuciones. No se probó en un teléfono físico.
+Proyecto en desarrollo activo. Versión 2.3.0, verificada en diciembre de 2026: la suite tiene 395 pruebas y aprobó completa (395 de 395) en tres ejecuciones consecutivas de GitHub Actions.
+
+Limitaciones conocidas de las pruebas:
+
+* En equipos locales con Windows, algunas pruebas de tiempos y de navegador han fallado de forma intermitente por superar su límite de espera, y han aprobado al repetirlas.
+* El micrófono, el reconocimiento de voz y el teclado virtual se simulan o emulan. No se probó en un teléfono físico.
+* Aprobar las pruebas no demuestra que la aplicación sea segura ni que cumpla una normativa.
 
 ## Seguridad y privacidad
 
@@ -248,6 +254,16 @@ La auditoría de seguridad, privacidad, IA y rendimiento se hizo sin modificar c
 * Facilita la organización de registros médicos.
 * Genera documentos listos para compartir, imprimir o archivar.
 * Funciona directamente desde el navegador sin necesidad de instalación.
+
+## Licencias de terceros
+
+| Componente | Licencia | Documentación |
+|---|---|---|
+| docx 8.5.0 y las bibliotecas que empaqueta | MIT, ISC y BSD, según cada componente | `js/vendor/licencias/docx-LICENSE.txt` y `docx-terceros.txt` |
+| ONNX Runtime Web 1.22.0 | MIT, con avisos de terceros | `js/vendor/licencias/onnxruntime-LICENSE.txt` y `onnxruntime-ThirdPartyNotices.txt` |
+| Modelo de voz FastConformer en español (NVIDIA) | CC-BY-4.0 | `modelos/conformer-es/ATRIBUCION.md` |
+
+Estas licencias se aplican únicamente a esos componentes. El código propio de MediVoz no tiene, por ahora, una licencia de reutilización.
 
 ## Autoría y contacto
 

@@ -1,0 +1,17 @@
+Licencias de las bibliotecas de terceros incorporadas en MediVoz
+
+Estas licencias cubren solo componentes de terceros; no conceden una licencia
+sobre el codigo propio de MediVoz.
+
+docx 8.5.0 (MIT)
+  Archivo: js/vendor/docx-8.5.0.umd.js
+  Origen: https://www.npmjs.com/package/docx/v/8.5.0
+  Textos: docx-LICENSE.txt y docx-terceros.txt
+
+ONNX Runtime Web 1.22.0 (MIT, Microsoft Corporation)
+  Archivos: js/vendor/ort/
+  Origen: https://www.npmjs.com/package/onnxruntime-web/v/1.22.0
+  Textos: onnxruntime-LICENSE.txt y onnxruntime-ThirdPartyNotices.txt,
+  de la etiqueta v1.22.0 de https://github.com/microsoft/onnxruntime
+
+El modelo de voz se documenta en modelos/conformer-es/ATRIBUCION.md (CC-BY-4.0).
