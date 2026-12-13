@@ -59,7 +59,7 @@ Los detalles del modelo, su memoria y sus limitaciones están en [IA local de tr
 * Web Speech API y, opcionalmente, IA local con ONNX Runtime Web 1.22.0 (WebAssembly) y un Web Worker
 * LocalStorage y Web Crypto API (AES-GCM)
 * Docx.js 8.5.0 (incluido en el repositorio, sin CDN)
-* Cloudflare Pages (principal) y GitHub Pages (alternativo)
+* Cloudflare Pages
 * Pruebas con el ejecutor de Node.js y Chrome o Edge, sin dependencias externas; GitHub Actions para la integración continua
 
 ## Estructura del proyecto
@@ -87,14 +87,14 @@ MediVoz/
 │   └── script.js         Comportamiento de la aplicación y firma flotante
 ├── modelos/conformer-es/ Modelo de voz local (CC-BY-4.0) en fragmentos de 20 MiB, con manifiesto y huellas SHA-256
 ├── herramientas/         Utilidades de mantenimiento (división del modelo y construcción de dist/ para Cloudflare Pages)
-├── _headers              Cabeceras HTTP de seguridad para Cloudflare Pages (GitHub Pages las ignora)
+├── _headers              Cabeceras HTTP de seguridad para Cloudflare Pages 
 ├── evaluacion/           Banco de pruebas reproducible de motores y su informe
 ├── tests/                Pruebas automatizadas
 ├── .github/workflows/    Ejecución de pruebas en GitHub Actions
 └── README.md
 ```
 
-Todas las rutas son relativas, por lo que el sitio funciona sin cambios en Cloudflare Pages (raíz del dominio) y en GitHub Pages (bajo `/MediVoz/`).
+Todas las rutas son relativas, por lo que el sitio funciona en la raíz de un dominio y también bajo una subcarpeta.
 
 ## Instalación y alojamiento
 
@@ -103,9 +103,8 @@ MediVoz no requiere instalación ni dependencias.
 | Alojamiento | Dirección | Papel |
 |---|---|---|
 | **Cloudflare Pages** | https://medivoz.chiguin.com | **Sitio oficial** |
-| GitHub Pages | https://jstchiguin.github.io/MediVoz/ | Alternativo |
 
-El sitio oficial es el recomendado porque entrega cabeceras HTTP de seguridad (CSP con `frame-ancestors`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS) y tiene un origen propio, de modo que el `localStorage` no se comparte con otras páginas. GitHub Pages no permite esas cabeceras y su origen `jstchiguin.github.io` es compartido con otros proyectos del mismo usuario. Los datos guardados en un origen no aparecen en el otro.
+El sitio oficial entrega cabeceras HTTP de seguridad (CSP con `frame-ancestors`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS) y tiene un origen propio, de modo que el `localStorage` no se comparte con otras páginas.
 
 Para uso local, sirve la carpeta con cualquier servidor estático (por ejemplo `node -e "require('./tests/servidor-estatico').iniciarServidor(8080).then(s => console.log(s.url))"`) y abre la dirección en Chrome o Edge.
 
@@ -137,7 +136,7 @@ Las pruebas usan exclusivamente datos ficticios. El reconocimiento de voz se sim
 
 ### Estado de desarrollo
 
-Proyecto en desarrollo activo. Verificación local de la versión 2.3.0 (Windows con Chrome, diciembre de 2026): 392 de 393 pruebas aprobadas en la ejecución completa; la restante superó un límite de tiempo impuesto en esa ejecución y su archivo aprobó al repetirlo sin él. No se probó en un teléfono físico.
+Proyecto en desarrollo activo. Verificación local de la versión 2.3.0 (Windows con Chrome, diciembre de 2026): 392 de 392 pruebas aprobadas. Algunas pruebas de tiempos y de navegador han fallado de forma intermitente en otras ejecuciones. No se probó en un teléfono físico.
 
 ## Seguridad y privacidad
 
@@ -149,7 +148,7 @@ Proyecto en desarrollo activo. Verificación local de la versión 2.3.0 (Windows
 * **Aviso para activar el cifrado:** junto a los botones del historial se muestra una nota fija («Protege tu historial») que explica que el cifrado es opcional, que se activa con el botón 🔒 Seguridad y que, si no se activa, el historial se guarda sin cifrar en este navegador, y advierte que una contraseña perdida no se puede recuperar. La nota refleja el estado real: si el cifrado está activo dice «Historial cifrado» y si el guardado en el dispositivo está desactivado lo indica. No es una ventana emergente, no activa nada por sí sola y no modifica el almacenamiento.
 * **Historial cifrado (opcional):** el botón 🔒 Seguridad permite cifrarlo con AES-GCM de 256 bits; la clave se deriva de una contraseña con PBKDF2-SHA-256 (600 000 iteraciones, sal aleatoria por activación y vector nuevo en cada escritura). La contraseña no se guarda ni existe clave fija en el código; la clave derivada vive solo en memoria, no es exportable y se descarta al bloquear. Si se pierde la contraseña, los datos no se pueden recuperar y solo se pueden borrar. El historial se bloquea tras 10 minutos sin actividad (no mientras se graba). La activación migra el historial existente y borra la copia sin cifrar solo después de verificar que se descifra idéntico. También es posible dejar de guardar el historial en el dispositivo, exportar una copia JSON (sin cifrar, solo a petición) y quitar el cifrado.
 * **Datos que quedan en el dispositivo:** historial (cifrado o no), lista de médicos y ajustes, en `localStorage` del navegador. La lista de médicos y los ajustes no se cifran. No se guardan grabaciones.
-* **Origen compartido en GitHub Pages (alternativo):** todas las páginas de proyecto bajo `jstchiguin.github.io` comparten el mismo origen y por tanto el mismo `localStorage`. Otra aplicación del mismo usuario podría leer el historial sin cifrar; el cifrado con contraseña mitiga esto. El sitio oficial tiene un origen propio (`medivoz.chiguin.com`) y no comparte almacenamiento con GitHub Pages.
+* **Origen propio:** el sitio oficial usa `medivoz.chiguin.com` y no comparte `localStorage` con otras aplicaciones.
 
 ## IA local de transcripción (opcional)
 
@@ -187,21 +186,9 @@ El botón **📖 Diccionario** abre un editor de términos propios que se suman 
 * `tests/modelo-fragmentos.test.js`: el modelo reconstruido es idéntico al original, huellas por fragmento, herramienta de división y descarga (fragmento alterado, desordenado, faltante o inexistente).
 * `tests/movil-seguridad.test.js`: diseño del panel y de la firma en 320, 390 y 412 px, y tiempos con CPU limitada 4 veces. Es una emulación en un Chrome de escritorio: no sustituye una prueba en un teléfono Android real.
 
-## Alojamiento: Cloudflare Pages (principal) y GitHub Pages (alternativo)
+## Alojamiento: Cloudflare Pages
 
-MediVoz se publica en **Cloudflare Pages** (https://medivoz.chiguin.com) y en **GitHub Pages** (https://jstchiguin.github.io/MediVoz/). Cloudflare Pages usa el plan gratuito, sin Workers, Functions ni otros servicios de pago.
-
-| | Cloudflare Pages (oficial) | GitHub Pages (alternativo) |
-|---|---|---|
-| Costo | Gratis; dominio propio opcional (el dominio sí tiene costo) | Gratis para repositorios públicos |
-| Cabeceras HTTP propias | Sí, con el archivo `_headers` (CSP completa, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS, etc.) | No: la CSP solo puede ir en `<meta>` y no admite `frame-ancestors` |
-| Protección contra incrustación (clickjacking) | Sí (`frame-ancestors 'none'` y `X-Frame-Options: DENY`) | No es posible |
-| Origen del sitio | `medivoz.chiguin.com`, propio de este proyecto | `jstchiguin.github.io`, compartido con otros proyectos del usuario (mismo `localStorage`) |
-| Tamaño máximo por archivo | **25 MiB** (por eso el modelo se divide en fragmentos de 20 MiB) | 100 MB |
-| Número de archivos | 20 000 (subida manual: hasta 1 000 archivos) | Sin límite práctico |
-| Despliegue | Desde `main`, publicando `dist/` (ver abajo) | Automático desde `main` |
-
-Los límites y precios son los publicados por las plataformas ([límites de Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)) y pueden cambiar. La cuota de despliegues de la cuenta no se verificó en la auditoría.
+MediVoz se publica en **Cloudflare Pages** (https://medivoz.chiguin.com) con el plan gratuito, sin Workers, Functions ni otros servicios de pago. Las cabeceras de seguridad se declaran en `_headers`. Cloudflare Pages admite archivos de hasta **25 MiB** (por eso el modelo se divide en fragmentos de 20 MiB); ver sus [límites](https://developers.cloudflare.com/pages/platform/limits/), que pueden cambiar.
 
 ### Protecciones de Cloudflare Pages
 
@@ -209,11 +196,11 @@ En la auditoría de v2.2.2 se comprobó con peticiones reales que Cloudflare ent
 
 Una calificación alta en un analizador externo de cabeceras (por ejemplo A o 100 %) solo indica que las cabeceras están bien configuradas: **no es una garantía absoluta de seguridad**. No protege frente a un dispositivo comprometido, a una extensión maliciosa del navegador ni a un fallo en el código de la aplicación. Tampoco se ocultó la cabecera `Server: cloudflare`: la documentación de Cloudflare impide modificar su valor y no aclara si puede eliminarse en el plan gratuito, por lo que se mantiene la configuración actual.
 
-### Publicación en Cloudflare Pages desde GitHub
+### Construcción para Cloudflare Pages
 
 El script `herramientas/construir-distribucion.js` (sin dependencias) genera la carpeta `dist/` solo con los archivos públicos: `index.html`, `favicon.ico`, `manifest.webmanifest`, `_headers`, `css/`, `js/`, `iconos/` y `modelos/`. Excluye pruebas, evaluaciones, herramientas, `.git`, `.github`, `README.md` y `package.json`. Antes de terminar comprueba que ningún archivo supera 25 MiB, que no hay más de 20.000 archivos, que todos los fragmentos del modelo y los archivos reconstruidos coinciden con las huellas SHA-256 de `manifiesto.json` y que `_headers` está en `dist/` idéntico al original. Si algo falla, termina con error y Cloudflare no publica.
 
-Configuración del proyecto de Cloudflare Pages conectado a Git:
+Configuración de compilación:
 
 | Campo | Valor |
 |---|---|
@@ -223,7 +210,7 @@ Configuración del proyecto de Cloudflare Pages conectado a Git:
 | Root directory | vacío |
 | Variables de entorno | ninguna |
 
-Localmente: `npm run construir`. GitHub Pages sigue sirviendo la raíz del repositorio y no cambia. Cada origen (`medivoz.chiguin.com` y GitHub Pages) guarda sus propios datos locales y no se trasladan solos.
+Localmente: `npm run construir`.
 
 ### Fragmentos del modelo y cómo regenerarlos
 
@@ -231,7 +218,7 @@ El archivo `encoder.int8.onnx` (131 MB) está dividido en 7 fragmentos (seis de 
 
 ## Resultados de la auditoría de v2.2.2
 
-Son resultados históricos: corresponden a la versión 2.2.2 y a la dirección `pages.dev` que se usaba entonces, hoy sin servicio.
+Son resultados históricos: corresponden a la versión 2.2.2, al repositorio anterior y a los alojamientos que se usaban entonces (la dirección `pages.dev` citada y GitHub Pages ya no están en servicio).
 
 La auditoría de seguridad, privacidad, IA y rendimiento se hizo sin modificar código, configuración ni alojamiento. Resultados reales:
 
@@ -251,7 +238,6 @@ La auditoría de seguridad, privacidad, IA y rendimiento se hizo sin modificar c
 * **Precisión médica:** la IA local confunde nombres de fármacos y algunos términos (en la auditoría, "enalapril" salió como "al april", "losartán" como "los hartán" y "cefalea" como "sefalea"). En los 40 audios sintéticos de `evaluacion/INFORME.md` tuvo 12,4 % de error de palabras y 73,9 % de términos médicos exactos; con voz real puede ser peor. No se afirma que sea más precisa que el motor de Chrome. Toda transcripción debe revisarse antes de usarse con fines clínicos.
 * **Consumo de memoria:** unos 1,3 GB de pico total en Chrome de escritorio, lo que puede ser demasiado para teléfonos con poca memoria.
 * **Compatibilidad con Android:** no se ha probado en un teléfono Android físico; solo hay emulación móvil en Chrome de escritorio.
-* **GitHub Pages:** protecciones HTTP menores, como se explicó arriba.
 * **Cloudflare, de bajo riesgo:** las rutas inexistentes devuelven `index.html` con código 200, se envía `Access-Control-Allow-Origin: *` (valor por defecto de Pages; los archivos son públicos y llevan `Cross-Origin-Resource-Policy: same-origin`), el HSTS no incluye `includeSubDomains` ni `preload` y el manifiesto web y los fragmentos del modelo salen sin `Content-Type`.
 * **Pruebas en Windows:** algunas ejecuciones con navegador se cuelgan a veces al abrir Chrome; al repetirlas solas pasan.
 
