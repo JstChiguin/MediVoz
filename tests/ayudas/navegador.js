@@ -29,9 +29,22 @@ async function esperarHasta(condicion, tiempoMaximo, descripcion) {
   throw new Error('Tiempo agotado esperando: ' + descripcion);
 }
 
+const LIMITE_COMANDO = 120000;
+const LIMITE_CARGA = 20000;
+
+function conLimite(promesa, tiempoMaximo, descripcion) {
+  let reloj;
+  const limite = new Promise((_, rechazar) => {
+    reloj = setTimeout(() => rechazar(new Error('Tiempo agotado esperando: ' + descripcion)), tiempoMaximo);
+  });
+  return Promise.race([promesa, limite]).finally(() => clearTimeout(reloj));
+}
+
 class ClienteCdp {
-  constructor(socket) {
+  constructor(socket, limiteComando = LIMITE_COMANDO) {
     this.socket = socket;
+    this.limiteComando = limiteComando;
+    this.cerrado = false;
     this.contador = 0;
     this.pendientes = new Map();
     this.escuchas = new Map();
@@ -46,14 +59,22 @@ class ClienteCdp {
       }
       (this.escuchas.get(mensaje.method) || []).forEach((escucha) => escucha(mensaje.params));
     });
+    socket.addEventListener('close', () => {
+      this.cerrado = true;
+      this.pendientes.forEach(({ rechazar, metodo }) => rechazar(new Error('El navegador cerró la conexión durante ' + metodo)));
+      this.pendientes.clear();
+    });
   }
 
   enviar(metodo, parametros = {}) {
+    if (this.cerrado) return Promise.reject(new Error('El navegador ya no está conectado: ' + metodo));
     const id = ++this.contador;
-    return new Promise((resolver, rechazar) => {
-      this.pendientes.set(id, { resolver, rechazar });
+    const respuesta = new Promise((resolver, rechazar) => {
+      this.pendientes.set(id, { resolver, rechazar, metodo });
       this.socket.send(JSON.stringify({ id, method: metodo, params: parametros }));
     });
+    return conLimite(respuesta, this.limiteComando, 'respuesta del navegador a ' + metodo)
+      .finally(() => this.pendientes.delete(id));
   }
 
   escuchar(metodo, escucha) {
@@ -96,10 +117,10 @@ class Navegador {
       return lista.length ? lista : null;
     }, 20000, 'pestaña inicial');
     const socket = new WebSocket(paginas[0].webSocketDebuggerUrl);
-    await new Promise((resolver, rechazar) => {
+    await conLimite(new Promise((resolver, rechazar) => {
       socket.addEventListener('open', resolver);
       socket.addEventListener('error', rechazar);
-    });
+    }), LIMITE_CARGA, 'conexión con el navegador');
     const cliente = new ClienteCdp(socket);
     await cliente.enviar('Page.enable');
     await cliente.enviar('Runtime.enable');
@@ -179,16 +200,13 @@ class Navegador {
   async ir(url) {
     const cargada = this.cliente.cuando('Page.loadEventFired');
     await this.cliente.enviar('Page.navigate', { url });
-    await Promise.race([
-      cargada,
-      esperar(20000).then(() => { throw new Error('La página no terminó de cargar'); })
-    ]);
+    await conLimite(cargada, LIMITE_CARGA, 'carga de la página');
   }
 
   async recargar() {
     const cargada = this.cliente.cuando('Page.loadEventFired');
     await this.cliente.enviar('Page.reload');
-    await cargada;
+    await conLimite(cargada, LIMITE_CARGA, 'recarga de la página');
   }
 
   async evaluar(funcion, ...argumentos) {
@@ -233,4 +251,4 @@ class Navegador {
   }
 }
 
-module.exports = { Navegador, esperar };
+module.exports = { Navegador, ClienteCdp, esperar };
