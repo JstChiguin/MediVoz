@@ -144,9 +144,9 @@ describe('Favicon: carga real en el navegador en la raíz (Cloudflare) y en /Med
   });
 
   after(async () => {
-    await navegador.cerrar();
-    servidor.servidor.close();
-    conPrefijo.servidor.close();
+    await navegador?.cerrar();
+    servidor?.servidor.close();
+    conPrefijo?.servidor.close();
   });
 
   const comprobarCarga = async (url) => {

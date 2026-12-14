@@ -54,8 +54,8 @@ before(async () => {
 });
 
 after(async () => {
-  await navegador.cerrar();
-  servidor.servidor.close();
+  await navegador?.cerrar();
+  servidor?.servidor.close();
 });
 
 const pulsar = (id) => navegador.evaluar((i) => document.getElementById(i).click(), id);

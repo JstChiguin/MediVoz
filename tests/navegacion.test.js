@@ -22,8 +22,8 @@ before(async () => {
 });
 
 after(async () => {
-  await navegador.cerrar();
-  servidor.servidor.close();
+  await navegador?.cerrar();
+  servidor?.servidor.close();
 });
 
 const cuadros = () => navegador.evaluar(() => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => listo(true))))));

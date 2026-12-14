@@ -140,10 +140,11 @@ Las pruebas usan exclusivamente datos ficticios. El reconocimiento de voz se sim
 
 ### Estado de desarrollo
 
-Proyecto en desarrollo activo. Versión 2.4.0, en diciembre de 2026.
+Proyecto en desarrollo activo. Versión 2.4.0, en diciembre de 2026: en la última ejecución completa en local (Windows con Chrome) aprobaron 449 de 450 pruebas; la que falló comprueba que el arnés borre el perfil temporal del navegador, y ese borrado no siempre se completa con el equipo cargado.
 
 Limitaciones conocidas de las pruebas:
 
+* Con el equipo muy cargado, el arnés de pruebas puede no borrar el perfil temporal del navegador (queda en la carpeta temporal del sistema) y fallar la prueba que lo comprueba. Afecta solo a las pruebas, no a la aplicación ni a la guía o los botones de desplazamiento, y está pendiente de resolver como tarea aparte.
 * En equipos locales con Windows, algunas pruebas de tiempos y de navegador han fallado de forma intermitente por superar su límite de espera, y han aprobado al repetirlas.
 * El micrófono, el reconocimiento de voz y el teclado virtual se simulan o emulan. No se probó en un teléfono físico.
 * Aprobar las pruebas no demuestra que la aplicación sea segura ni que cumpla una normativa.
@@ -192,6 +193,7 @@ El botón **📖 Diccionario** abre un editor de términos propios que se suman 
 * `tests/guia.test.js`: invitación, recuerdo de la preferencia, los 7 pasos, teclado, que no se pida el micrófono ni se descargue el modelo, y que la ficha no tape la firma de 320 a 1366 px.
 * `tests/navegacion.test.js`: aparición según el contenido, desplazamiento, movimiento reducido, teclado y que ningún botón visible quede sobre textos, controles, pie o firma.
 * `tests/selector-motor.test.js`: nombres completos, ausencia de desbordamiento y de superposición con el micrófono a 320, 360, 390, 412, 768 y 1366 px, desplazamiento vertical y accesibilidad del selector nativo.
+* `tests/arnes-arranque.test.js`: reintento ante `EBUSY` al arrancar el navegador, errores no ocultados, liberación de proceso y perfil, y que ningún archivo con navegador quede colgado si Chrome no arranca.
 * `tests/aviso-cifrado.test.js`: texto, ubicación y adaptación a pantallas del aviso del cifrado, coincidencia con el botón 🔒 Seguridad y fidelidad con el estado real (sin cifrar, cifrado, bloqueado y solo sesión).
 * `tests/cabeceras.test.js`: formato y límites de `_headers`, coincidencia de su CSP con la del `<meta>`, permisos (micrófono solo del propio sitio), requisitos de Cloudflare Pages (25 MiB por archivo) y entrega real de las cabeceras. Todas las pruebas con navegador sirven el sitio con esas cabeceras.
 * `tests/favicon.test.js`: formatos y tamaños de los íconos (`favicon.ico` de 16, 32 y 48 px, PNG de 32, 192, 512 y 180 px y uno enmascarable), rutas relativas, parámetro de versión contra la caché, manifiesto válido y carga real sin errores en la raíz (Cloudflare Pages) y bajo `/MediVoz/` (GitHub Pages).

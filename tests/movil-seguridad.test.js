@@ -24,8 +24,8 @@ before(async () => {
 });
 
 after(async () => {
-  await navegador.cerrar();
-  servidor.servidor.close();
+  await navegador?.cerrar();
+  servidor?.servidor.close();
 });
 
 for (const vista of VISTAS) {

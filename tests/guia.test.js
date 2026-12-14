@@ -23,8 +23,8 @@ before(async () => {
 });
 
 after(async () => {
-  await navegador.cerrar();
-  servidor.servidor.close();
+  await navegador?.cerrar();
+  servidor?.servidor.close();
 });
 
 async function abrir(ancho = 1366, alto = 768, conservar = false) {

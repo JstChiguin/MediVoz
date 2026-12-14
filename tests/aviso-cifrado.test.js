@@ -24,8 +24,8 @@ before(async () => {
 });
 
 after(async () => {
-  await navegador.cerrar();
-  servidor.servidor.close();
+  await navegador?.cerrar();
+  servidor?.servidor.close();
 });
 
 async function iniciar(vista = { ancho: 390, alto: 844, movil: true }) {
