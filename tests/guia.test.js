@@ -70,6 +70,29 @@ describe('Guía interactiva: invitación y recuerdo', () => {
     assert.equal(m.preferencia, null);
   });
 
+  it('la primera visita muestra la bienvenida sin desplazar y no vuelve tras completar u omitir la guía', async () => {
+    for (const [ancho, alto] of [[1366, 768], [390, 844]]) {
+      for (const salida of ['.guia-finalizar', '.guia-omitir']) {
+        await abrir(ancho, alto);
+        const bienvenida = await navegador.evaluar(() => {
+          const aviso = document.querySelector('.guia-invitacion');
+          const caja = aviso.getBoundingClientRect();
+          return {
+            visible: caja.height > 0 && caja.top >= 0 && caja.bottom <= window.innerHeight,
+            botones: [...aviso.querySelectorAll('button')].map((b) => b.textContent),
+            pasosAbiertos: !document.querySelector('.guia-ficha').hidden
+          };
+        });
+        assert.deepEqual(bienvenida, { visible: true, botones: ['Comenzar guía', 'Ahora no'], pasosAbiertos: false }, `${ancho}x${alto}`);
+        await pulsar('.guia-ver');
+        assert.equal((await estado()).abierta, true);
+        await pulsar(salida);
+        await abrir(ancho, alto, true);
+        assert.equal((await estado()).invitacion, false, `${salida} a ${ancho}x${alto}`);
+      }
+    }
+  });
+
   it('«Ahora no» oculta la invitación para siempre y la guía sigue disponible en Ayuda', async () => {
     await pulsar('.guia-ahora-no');
     assert.equal((await estado()).preferencia, '1');

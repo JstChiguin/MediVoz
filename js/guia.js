@@ -177,7 +177,7 @@
   function crearInvitacion() {
     invitacion = crear('aside', 'guia-invitacion');
     invitacion.setAttribute('aria-label', 'Guía de MediVoz');
-    const verGuia = crearBoton('btn-sm primary guia-ver', 'Ver guía', abrir);
+    const verGuia = crearBoton('btn-sm primary guia-ver', 'Comenzar guía', abrir);
     const ahoraNo = crearBoton('btn-sm guia-ahora-no', 'Ahora no', () => {
       guardarPreferencia();
       quitarInvitacion();
