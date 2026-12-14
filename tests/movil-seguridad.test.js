@@ -24,8 +24,8 @@ before(async () => {
 });
 
 after(async () => {
-  await navegador.cerrar();
-  servidor.servidor.close();
+  await navegador?.cerrar();
+  servidor?.servidor.close();
 });
 
 for (const vista of VISTAS) {
@@ -59,7 +59,7 @@ for (const vista of VISTAS) {
         controlesDentro: true,
         sinDesbordeHorizontal: true,
         textoFirma: 'by Chiguin',
-        versionFirma: 'v2.3.0',
+        versionFirma: 'v2.4.0',
         firmaVisible: true
       });
     });
