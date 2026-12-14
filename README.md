@@ -2,7 +2,7 @@
 
 **Transcriptor médico por voz en español de Chile, con reconocimiento local en el propio dispositivo.**
 
-**Versión 2.3.0** · [Abrir MediVoz](https://medivoz.chiguin.com) · [Repositorio](https://github.com/JstChiguin/MediVoz) · [Portafolio de Chiguin](https://chiguin.com) · [contacto@chiguin.com](mailto:contacto@chiguin.com)
+**Versión 2.4.0** · [Abrir MediVoz](https://medivoz.chiguin.com) · [Repositorio](https://github.com/JstChiguin/MediVoz) · [Portafolio de Chiguin](https://chiguin.com) · [contacto@chiguin.com](mailto:contacto@chiguin.com)
 
 ## Objetivo
 
@@ -49,6 +49,8 @@ Los detalles del modelo, su memoria y sus limitaciones están en [IA local de tr
 * 🗑️ Eliminación individual de registros y eliminación de todo el historial.
 * ⚠️ Mensajes de error y notificaciones.
 * 📱 Diseño adaptable a computadores, tablets y móviles.
+* ❓ Guía interactiva opcional de 7 pasos: se ofrece en la primera visita sin abrirse sola y se repite desde «Ayuda». No pide el micrófono ni graba; solo recuerda en el navegador que ya se mostró (`mediVozGuia`).
+* ↕️ Botones para ir al inicio o al final de la página. Solo aparecen cuando hay contenido hacia ese lado y no quedan sobre textos ni controles, por lo que en pantallas angostas pueden permanecer ocultos a mitad de página.
 * 🔗 Pie de página con la autoría y el contacto profesional: correo con copia al portapapeles y enlace al portafolio. No aparece en los archivos ni impresiones que genera la aplicación.
 
 ## Tecnologías utilizadas
@@ -78,6 +80,8 @@ MediVoz/
 ├── js/
 │   ├── config.js         Configuración central (versión, firma, nombre y datos de contacto)
 │   ├── pie.js            Pie de página de identidad profesional
+│   ├── guia.js           Guía interactiva y su invitación
+│   ├── navegacion.js     Botones de desplazamiento
 │   ├── medicos.js        Administrador de médicos (lista editable)
 │   ├── almacen-seguro.js Almacenamiento del historial y cifrado opcional
 │   ├── panel-seguridad.js Panel de seguridad y privacidad
@@ -136,7 +140,7 @@ Las pruebas usan exclusivamente datos ficticios. El reconocimiento de voz se sim
 
 ### Estado de desarrollo
 
-Proyecto en desarrollo activo. Versión 2.3.0, verificada en diciembre de 2026: la suite tiene 395 pruebas y aprobó completa (395 de 395) en tres ejecuciones consecutivas de GitHub Actions.
+Proyecto en desarrollo activo. Versión 2.4.0, en diciembre de 2026.
 
 Limitaciones conocidas de las pruebas:
 
@@ -185,6 +189,8 @@ El botón **📖 Diccionario** abre un editor de términos propios que se suman 
 * `tests/ia-local.test.js`: con un micrófono simulado de Chrome que reproduce audio ficticio, verifica que la IA local transcribe, ordena las frases, no se carga al iniciar, se recupera de un modelo corrupto, descarta lo pendiente al borrar, no hace solicitudes externas y no ejecuta una frase dictada que pide borrar datos o desactivar el cifrado.
 * `tests/ia-unitarias.test.js`, `tests/diccionario.test.js`, `tests/diccionario-interfaz.test.js`, `tests/metricas.test.js`: segmentador de voz, características de audio, diccionario (incluidas las reglas que impiden tocar cifras y negaciones) y métricas de evaluación.
 * `tests/motor-predeterminado.test.js`: la IA local es el motor por defecto, las explicaciones de cada motor, el consentimiento explícito y solo por sesión para Chrome (se pierde al volver a la IA local o al abrir una sesión nueva) y que ningún fallo de la IA local cambia de motor.
+* `tests/guia.test.js`: invitación, recuerdo de la preferencia, los 7 pasos, teclado, que no se pida el micrófono ni se descargue el modelo, y que la ficha no tape la firma de 320 a 1366 px.
+* `tests/navegacion.test.js`: aparición según el contenido, desplazamiento, movimiento reducido, teclado y que ningún botón visible quede sobre textos, controles, pie o firma.
 * `tests/selector-motor.test.js`: nombres completos, ausencia de desbordamiento y de superposición con el micrófono a 320, 360, 390, 412, 768 y 1366 px, desplazamiento vertical y accesibilidad del selector nativo.
 * `tests/aviso-cifrado.test.js`: texto, ubicación y adaptación a pantallas del aviso del cifrado, coincidencia con el botón 🔒 Seguridad y fidelidad con el estado real (sin cifrar, cifrado, bloqueado y solo sesión).
 * `tests/cabeceras.test.js`: formato y límites de `_headers`, coincidencia de su CSP con la del `<meta>`, permisos (micrófono solo del propio sitio), requisitos de Cloudflare Pages (25 MiB por archivo) y entrega real de las cabeceras. Todas las pruebas con navegador sirven el sitio con esas cabeceras.
