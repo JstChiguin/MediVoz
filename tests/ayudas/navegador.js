@@ -108,7 +108,10 @@ async function esperarPuerto(archivoPuerto, tiempoMaximo, falloDeProceso) {
       }
     }, tiempoMaximo, 'inicio del navegador');
   } catch (error) {
-    if (bloqueo && !error.code) error.cause = bloqueo;
+    if (bloqueo && !error.code) {
+      error.cause = bloqueo;
+      error.message += ' (' + bloqueo.code + ')';
+    }
     throw error;
   }
 }

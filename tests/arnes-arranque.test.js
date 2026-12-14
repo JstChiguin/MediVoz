@@ -107,7 +107,7 @@ describe('Arranque del navegador ante fallos', () => {
   it('si sigue ocupado al vencer el límite, falla con la causa y libera proceso y perfil', async (t) => {
     const lecturas = simularLectura(t, () => 'EBUSY');
     await assert.rejects(Navegador.abrir({ limiteArranque: 1500 }), (error) => {
-      assert.match(error.message, /inicio del navegador/);
+      assert.equal(error.message, 'Tiempo agotado esperando: inicio del navegador (EBUSY)');
       assert.equal(error.cause?.code, 'EBUSY');
       return true;
     });
