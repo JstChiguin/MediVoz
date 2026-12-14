@@ -31,6 +31,8 @@ async function esperarHasta(condicion, tiempoMaximo, descripcion) {
 
 const LIMITE_COMANDO = 120000;
 const LIMITE_CARGA = 20000;
+const LIMITE_ARRANQUE = 20000;
+const LIMITE_LIMPIEZA = 5000;
 
 function conLimite(promesa, tiempoMaximo, descripcion) {
   let reloj;
@@ -92,6 +94,54 @@ class ClienteCdp {
   }
 }
 
+async function esperarPuerto(archivoPuerto, tiempoMaximo, falloDeProceso) {
+  let bloqueo;
+  try {
+    return await esperarHasta(() => {
+      if (falloDeProceso()) throw falloDeProceso();
+      try {
+        return /^(\d+)\r?\n/.exec(fs.readFileSync(archivoPuerto, 'utf8'))?.[1];
+      } catch (error) {
+        if (error.code === 'EBUSY') bloqueo = error;
+        else if (error.code !== 'ENOENT') throw error;
+        return null;
+      }
+    }, tiempoMaximo, 'inicio del navegador');
+  } catch (error) {
+    if (bloqueo && !error.code) {
+      error.cause = bloqueo;
+      error.message += ' (' + bloqueo.code + ')';
+    }
+    throw error;
+  }
+}
+
+async function borrarPerfil(perfil) {
+  const limite = Date.now() + LIMITE_LIMPIEZA;
+  let fallo;
+  do {
+    try {
+      fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (error) {
+      fallo = error;
+    }
+    await esperar(200);
+    if (!fs.existsSync(perfil)) return;
+  } while (Date.now() < limite);
+  process.emitWarning('No se pudo borrar el perfil temporal del navegador ' + perfil + (fallo ? ': ' + fallo.message : ''));
+}
+
+async function liberarNavegador(proceso, perfil, socket) {
+  try { socket?.close(); } catch (_) {}
+  await esperar(300);
+  if (proceso.pid && proceso.exitCode === null && proceso.signalCode === null) {
+    const salida = new Promise((resolver) => proceso.once('exit', resolver));
+    proceso.kill();
+    await conLimite(salida, LIMITE_LIMPIEZA, 'cierre del navegador').catch((error) => process.emitWarning(error.message));
+  }
+  await borrarPerfil(perfil);
+}
+
 class Navegador {
   static async abrir(opciones = {}) {
     const ejecutable = RUTAS_NAVEGADOR.find((ruta) => fs.existsSync(ruta));
@@ -108,24 +158,30 @@ class Navegador {
       ...(opciones.argumentos || []),
       'about:blank'
     ], { stdio: 'ignore' });
-    const archivoPuerto = path.join(perfil, 'DevToolsActivePort');
-    await esperarHasta(() => fs.existsSync(archivoPuerto), 20000, 'inicio del navegador');
-    const puerto = fs.readFileSync(archivoPuerto, 'utf8').split('\n')[0].trim();
-    const paginas = await esperarHasta(async () => {
-      const respuesta = await fetch(`http://127.0.0.1:${puerto}/json/list`);
-      const lista = (await respuesta.json()).filter((p) => p.type === 'page');
-      return lista.length ? lista : null;
-    }, 20000, 'pestaña inicial');
-    const socket = new WebSocket(paginas[0].webSocketDebuggerUrl);
-    await conLimite(new Promise((resolver, rechazar) => {
-      socket.addEventListener('open', resolver);
-      socket.addEventListener('error', rechazar);
-    }), LIMITE_CARGA, 'conexión con el navegador');
-    const cliente = new ClienteCdp(socket);
-    await cliente.enviar('Page.enable');
-    await cliente.enviar('Runtime.enable');
-    await cliente.enviar('Network.enable');
-    return new Navegador(proceso, perfil, cliente, socket);
+    let falloDeProceso;
+    proceso.on('error', (error) => { falloDeProceso = error; });
+    let socket;
+    try {
+      const puerto = await esperarPuerto(path.join(perfil, 'DevToolsActivePort'), opciones.limiteArranque ?? LIMITE_ARRANQUE, () => falloDeProceso);
+      const paginas = await esperarHasta(async () => {
+        const respuesta = await fetch(`http://127.0.0.1:${puerto}/json/list`);
+        const lista = (await respuesta.json()).filter((p) => p.type === 'page');
+        return lista.length ? lista : null;
+      }, 20000, 'pestaña inicial');
+      socket = new WebSocket(paginas[0].webSocketDebuggerUrl);
+      await conLimite(new Promise((resolver, rechazar) => {
+        socket.addEventListener('open', resolver);
+        socket.addEventListener('error', rechazar);
+      }), LIMITE_CARGA, 'conexión con el navegador');
+      const cliente = new ClienteCdp(socket);
+      await cliente.enviar('Page.enable');
+      await cliente.enviar('Runtime.enable');
+      await cliente.enviar('Network.enable');
+      return new Navegador(proceso, perfil, cliente, socket);
+    } catch (error) {
+      await liberarNavegador(proceso, perfil, socket);
+      throw error;
+    }
   }
 
   constructor(proceso, perfil, cliente, socket) {
@@ -243,11 +299,7 @@ class Navegador {
 
   async cerrar() {
     try { await this.cliente.enviar('Browser.close'); } catch (_) {}
-    try { this.socket.close(); } catch (_) {}
-    await esperar(300);
-    try { this.proceso.kill(); } catch (_) {}
-    await esperar(300);
-    try { fs.rmSync(this.perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (_) {}
+    await liberarNavegador(this.proceso, this.perfil, this.socket);
   }
 }
 

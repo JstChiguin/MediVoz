@@ -20,8 +20,8 @@ before(async () => {
 });
 
 after(async () => {
-  await navegador.cerrar();
-  servidor.servidor.close();
+  await navegador?.cerrar();
+  servidor?.servidor.close();
 });
 
 async function iniciarLimpio(medicos, historial) {

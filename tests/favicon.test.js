@@ -144,9 +144,9 @@ describe('Favicon: carga real en el navegador en la raíz (Cloudflare) y en /Med
   });
 
   after(async () => {
-    await navegador.cerrar();
-    servidor.servidor.close();
-    conPrefijo.servidor.close();
+    await navegador?.cerrar();
+    servidor?.servidor.close();
+    conPrefijo?.servidor.close();
   });
 
   const comprobarCarga = async (url) => {
@@ -175,7 +175,7 @@ describe('Favicon: carga real en el navegador en la raíz (Cloudflare) y en /Med
     }
     assert.equal(resultado.estadoManifiesto, 200);
     assert.deepEqual(resultado.iconosManifiesto, [200, 200, 200]);
-    assert.equal(resultado.version, '2.3.0');
+    assert.equal(resultado.version, '2.4.0');
     assert.equal(resultado.firma, 'by Chiguin');
   };
 
