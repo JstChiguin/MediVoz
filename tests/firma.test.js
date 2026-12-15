@@ -288,6 +288,72 @@ describe('Firma junto al contenido en pantallas intermedias', () => {
   }
 });
 
+describe('Margen lateral solo a la izquierda y firma compacta en pantallas intermedias', () => {
+  const anchoMinimo = { '640x360': 510, '667x375': 540, '740x360': 610, '768x1024': 640, '844x390': 720, '932x430': 780, '1024x768': 780, '1100x700': 780 };
+  for (const [ancho, alto] of conMargenLateral) {
+    it(`a ${ancho}x${alto} conserva el ancho útil y la firma compacta`, async () => {
+      await navegador.configurarVista({ ancho, alto, movil: true });
+      await navegador.ir(servidor.url);
+      const medida = await navegador.evaluar(() => {
+        const firma = document.querySelector('firma-medivoz').getBoundingClientRect();
+        const cuerpo = getComputedStyle(document.body);
+        return {
+          tarjeta: document.querySelector('.card').getBoundingClientRect().width,
+          izquierda: parseFloat(cuerpo.paddingLeft),
+          derecha: parseFloat(cuerpo.paddingRight),
+          firmaIzquierda: firma.left,
+          firmaAncho: firma.width,
+          autor: parseFloat(getComputedStyle(document.querySelector('.firma-medivoz__autor')).fontSize),
+          version: parseFloat(getComputedStyle(document.querySelector('.firma-medivoz__version')).fontSize)
+        };
+      });
+      assert.ok(medida.tarjeta >= anchoMinimo[`${ancho}x${alto}`], 'ancho del contenido ' + medida.tarjeta);
+      assert.equal(medida.izquierda, 104);
+      assert.equal(medida.derecha, ancho >= 960 ? 68 : 16);
+      assert.equal(medida.firmaIzquierda, 10);
+      assert.ok(medida.firmaAncho <= 92, 'ancho de la firma ' + medida.firmaAncho);
+      assert.deepEqual([medida.autor, medida.version], [13, 9]);
+    });
+  }
+});
+
+describe('Controles utilizables en teléfonos en vertical', () => {
+  for (const [ancho, alto] of [[320, 568], [390, 844]]) {
+    it(`a ${ancho}x${alto} todo control puede verse libre de la firma y los toques la atraviesan`, async () => {
+      await navegador.configurarVista({ ancho, alto, movil: true });
+      await navegador.ir(servidor.url);
+      await navegador.esperarCondicion(() => Boolean(document.querySelector('pie-profesional .pie')), 'pie renderizado');
+      const resultado = await navegador.evaluar(() => {
+        const firma = document.querySelector('firma-medivoz');
+        const controles = [...document.querySelectorAll('button, input, select, a, [contenteditable="true"]')]
+          .filter((el) => el.checkVisibility() && !el.disabled && !el.closest('.navegacion-flotante'));
+        const obstruidos = [];
+        for (const control of controles) {
+          control.scrollIntoView({ block: 'end' });
+          const sello = firma.getBoundingClientRect();
+          const caja = control.getBoundingClientRect();
+          const x = Math.max(caja.left, sello.left) + 2;
+          const y = Math.max(caja.top, sello.top) + 2;
+          if (x < Math.min(caja.right, sello.right) && y < Math.min(caja.bottom, sello.bottom)) {
+            const tocado = document.elementFromPoint(x, y);
+            if (!control.contains(tocado)) obstruidos.push((control.id || control.className) + ' sin toque');
+          }
+          control.scrollIntoView({ block: 'center' });
+          const centrado = control.getBoundingClientRect();
+          const libre = firma.getBoundingClientRect();
+          if (centrado.left < libre.right && centrado.right > libre.left && centrado.top < libre.bottom && centrado.bottom > libre.top) {
+            obstruidos.push(control.id || control.className || control.tagName);
+          }
+        }
+        return { total: controles.length, obstruidos, eventos: getComputedStyle(firma).pointerEvents };
+      });
+      assert.ok(resultado.total > 10);
+      assert.deepEqual(resultado.obstruidos, []);
+      assert.equal(resultado.eventos, 'none');
+    });
+  }
+});
+
 describe('Legibilidad de la firma en pantallas pequeñas', () => {
   for (const [ancho, alto] of [[320, 568], [390, 844], [844, 390]]) {
     it(`a ${ancho}x${alto} el fondo es casi opaco, sin mezclarse con el texto que pasa por debajo`, async () => {

@@ -246,7 +246,14 @@ firma-medivoz .firma-medivoz__version {
 }
 
 @media(min-width:640px) and (max-width:1100px){
-  body { padding-left:calc(max(16px, env(safe-area-inset-left)) + 118px); padding-right:calc(max(16px, env(safe-area-inset-right)) + 118px); }
+  body { padding-left:calc(max(10px, env(safe-area-inset-left)) + 94px); }
+  firma-medivoz { left:max(10px, env(safe-area-inset-left)) !important; padding:4px 10px 5px !important; }
+  firma-medivoz .firma-medivoz__autor { font-size:13px; }
+  firma-medivoz .firma-medivoz__version { font-size:9px; }
+}
+
+@media(min-width:960px) and (max-width:1100px){
+  body { padding-right:calc(max(12px, env(safe-area-inset-right)) + 56px); }
 }
 
 @media(max-width:520px){
