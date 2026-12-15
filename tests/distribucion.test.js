@@ -28,6 +28,7 @@ function crearProyectoMinimo() {
   const parteB = Buffer.from('segunda-parte');
   const completo = Buffer.concat([parteA, parteB]);
   escribir(base, 'index.html', '<!doctype html>');
+  escribir(base, '404.html', '<!doctype html>');
   escribir(base, 'favicon.ico', 'ico');
   escribir(base, 'manifest.webmanifest', '{}');
   escribir(base, '_headers', '/*\n  X-Frame-Options: DENY\n');
@@ -60,7 +61,7 @@ describe('Construcción de la distribución para Cloudflare Pages', () => {
   it('incluye todo lo necesario para ejecutar la aplicación', () => {
     for (const ruta of [
       'index.html', 'favicon.ico', 'manifest.webmanifest', '_headers', 'css/styles.css', 'css/fuentes.css',
-      'js/config.js', 'js/script.js', 'js/ia/trabajador.js', 'js/vendor/ort/ort.wasm.min.mjs',
+      '404.html', 'js/config.js', 'js/firma.js', 'js/script.js', 'js/ia/trabajador.js', 'js/vendor/ort/ort.wasm.min.mjs',
       'js/vendor/ort/ort-wasm-simd-threaded.wasm', 'js/vendor/ort/ort-wasm-simd-threaded.mjs',
       'modelos/conformer-es/manifiesto.json', 'modelos/conformer-es/encoder.int8.onnx.parte0',
       'modelos/conformer-es/decoder.int8.onnx'
@@ -76,7 +77,7 @@ describe('Construcción de la distribución para Cloudflare Pages', () => {
     for (const ruta of publicados) {
       for (const patron of prohibidos) assert.doesNotMatch(ruta, patron, ruta);
     }
-    assert.deepEqual(fs.readdirSync(destinoReal).sort(), ['_headers', 'css', 'favicon.ico', 'iconos', 'index.html', 'js', 'manifest.webmanifest', 'modelos']);
+    assert.deepEqual(fs.readdirSync(destinoReal).sort(), ['404.html', '_headers', 'css', 'favicon.ico', 'iconos', 'index.html', 'js', 'manifest.webmanifest', 'modelos']);
   });
 
   it('solo contiene archivos versionados en Git', () => {

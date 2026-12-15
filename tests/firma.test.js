@@ -312,7 +312,7 @@ describe('Versión centralizada', () => {
   });
 
   it('la versión no está escrita en index.html, script.js ni styles.css', () => {
-    for (const archivo of ['index.html', 'js/script.js', 'css/styles.css']) {
+    for (const archivo of ['index.html', '404.html', 'js/script.js', 'js/firma.js', 'css/styles.css']) {
       assert.ok(!leer(archivo).includes('2.4.0'), `${archivo} contiene la versión escrita`);
     }
   });
