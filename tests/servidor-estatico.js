@@ -58,8 +58,9 @@ function iniciarServidor(puerto = 0) {
     const ruta = decodeURIComponent(new URL(peticion.url, 'http://localhost').pathname);
     const archivo = path.join(raiz, ruta === '/' ? 'index.html' : ruta);
     if (!archivo.startsWith(raiz) || !fs.existsSync(archivo) || fs.statSync(archivo).isDirectory()) {
-      respuesta.writeHead(404);
-      respuesta.end('No encontrado');
+      const noEncontrada = path.join(raiz, '404.html');
+      respuesta.writeHead(404, { ...cabecerasPara(reglasCabeceras, ruta), 'Content-Type': tipos['.html'] });
+      respuesta.end(fs.readFileSync(noEncontrada));
       return;
     }
     respuesta.writeHead(200, { ...cabecerasPara(reglasCabeceras, ruta), 'Content-Type': tipos[path.extname(archivo)] || 'application/octet-stream' });

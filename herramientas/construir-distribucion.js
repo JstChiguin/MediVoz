@@ -7,7 +7,7 @@ const LIMITE_BYTES_POR_ARCHIVO = 25 * MIB;
 const LIMITE_ARCHIVOS = 20000;
 const CARPETA_MODELO = 'modelos/conformer-es';
 
-const ARCHIVOS_PUBLICOS = ['index.html', 'favicon.ico', 'manifest.webmanifest', '_headers'];
+const ARCHIVOS_PUBLICOS = ['index.html', '404.html', 'favicon.ico', 'manifest.webmanifest', '_headers'];
 const CARPETAS_PUBLICAS = ['css', 'js', 'iconos', 'modelos'];
 
 const EXTENSIONES_PERMITIDAS = new Set([
