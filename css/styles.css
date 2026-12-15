@@ -237,6 +237,11 @@ firma-medivoz .firma-medivoz__version {
   html { scroll-padding-bottom:var(--reserva-firma); }
   body { padding-bottom:calc(var(--reserva-firma) + env(safe-area-inset-bottom)); }
   .toast { bottom:calc(var(--reserva-firma) + 12px); }
+  firma-medivoz { opacity:0.97 !important; background:rgba(15,35,64,0.94); }
+}
+
+@media(min-width:640px) and (max-width:1100px){
+  body { padding-left:calc(max(16px, env(safe-area-inset-left)) + 118px); padding-right:calc(max(16px, env(safe-area-inset-right)) + 118px); }
 }
 
 @media(max-width:520px){

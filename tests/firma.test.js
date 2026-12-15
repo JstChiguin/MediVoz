@@ -253,6 +253,56 @@ for (const vista of vistas) {
   });
 }
 
+function medirCruces() {
+  const firma = document.querySelector('firma-medivoz').getBoundingClientRect();
+  const cruza = (r) => r.width > 0 && r.height > 0 && r.left < firma.right && r.right > firma.left && r.top < firma.bottom && r.bottom > firma.top;
+  const cruces = [...document.querySelectorAll('button, input, select, a, [contenteditable="true"]')]
+    .filter((el) => el.checkVisibility() && cruza(el.getBoundingClientRect()))
+    .map((el) => el.id || el.title || el.className || el.tagName);
+  const recorrido = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const tramo = document.createRange();
+  for (let nodo = recorrido.nextNode(); nodo; nodo = recorrido.nextNode()) {
+    const padre = nodo.parentElement;
+    if (!nodo.textContent.trim() || padre.closest('firma-medivoz, script, option, .toast')) continue;
+    tramo.selectNodeContents(nodo);
+    if ([...tramo.getClientRects()].some(cruza) && padre.checkVisibility()) cruces.push(nodo.textContent.trim().slice(0, 30));
+  }
+  return cruces;
+}
+
+const conMargenLateral = [[640, 360], [667, 375], [740, 360], [768, 1024], [844, 390], [932, 430], [1024, 768], [1100, 700]];
+
+describe('Firma junto al contenido en pantallas intermedias', () => {
+  for (const [ancho, alto] of conMargenLateral) {
+    it(`a ${ancho}x${alto} no cubre controles ni texto en ningún punto del desplazamiento`, async () => {
+      await navegador.configurarVista({ ancho, alto, movil: true });
+      await navegador.ir(servidor.url);
+      await navegador.esperarCondicion(() => Boolean(document.querySelector('pie-profesional .pie')), 'pie renderizado');
+      const maximo = await navegador.evaluar(() => document.documentElement.scrollHeight - window.innerHeight);
+      for (let posicion = 0; posicion <= maximo + 15; posicion += 16) {
+        await navegador.evaluar((y) => window.scrollTo(0, y), Math.min(posicion, maximo));
+        assert.deepEqual(await navegador.evaluar(medirCruces), [], 'posición ' + posicion);
+      }
+      assert.equal(await navegador.evaluar(() => document.documentElement.scrollWidth > window.innerWidth), false, 'hay desplazamiento horizontal');
+    });
+  }
+});
+
+describe('Legibilidad de la firma en pantallas pequeñas', () => {
+  for (const [ancho, alto] of [[320, 568], [390, 844], [844, 390]]) {
+    it(`a ${ancho}x${alto} el fondo es casi opaco, sin mezclarse con el texto que pasa por debajo`, async () => {
+      await navegador.configurarVista({ ancho, alto, movil: true });
+      await navegador.ir(servidor.url);
+      const estilo = await navegador.evaluar(() => {
+        const e = getComputedStyle(document.querySelector('firma-medivoz'));
+        return { opacidad: Number(e.opacity), fondo: Number(e.backgroundColor.split(',')[3].replace(')', '')) };
+      });
+      assert.ok(estilo.opacidad >= 0.95 && estilo.opacidad < 1, 'opacidad ' + estilo.opacidad);
+      assert.ok(estilo.fondo >= 0.9 && estilo.fondo < 1, 'opacidad del fondo ' + estilo.fondo);
+    });
+  }
+});
+
 describe('Versión centralizada', () => {
   const raiz = path.resolve(__dirname, '..');
   const leer = (archivo) => fs.readFileSync(path.join(raiz, archivo), 'utf8');
