@@ -275,6 +275,10 @@ La auditoría de seguridad, privacidad, IA y rendimiento se hizo sin modificar c
 
 Estas licencias se aplican únicamente a esos componentes. El código propio de MediVoz no tiene, por ahora, una licencia de reutilización.
 
+### Audios de prueba
+
+Los cuatro audios de `tests/audios/` son voz sintética con textos clínicos ficticios, generada con edge-tts y usada solo en pruebas automatizadas. No se dispone de una autorización expresa y verificada para redistribuirlos; el detalle está en `tests/audios/PROCEDENCIA.md`. No forman parte de la aplicación publicada.
+
 ## Autoría y contacto
 
 Creado por **Chiguin** como iniciativa personal para apoyar y optimizar procesos de documentación clínica mediante herramientas web y reconocimiento de voz.
